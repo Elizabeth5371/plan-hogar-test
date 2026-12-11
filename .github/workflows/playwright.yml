@@ -6,13 +6,11 @@ on:
       - master
       - main
       - fix-playwright-workflow
-
   pull_request:
     branches:
       - master
       - main
       - fix-playwright-workflow
-
   workflow_dispatch:
 
 jobs:
@@ -35,7 +33,6 @@ jobs:
           --health-retries=10
 
     steps:
-
       - name: Checkout repo de tests
         uses: actions/checkout@v4
 
@@ -62,15 +59,17 @@ jobs:
         with:
           dotnet-version: '8.0.x'
 
-      - name: Levantar la app en segundo plano
+      - name: Compilar y levantar la app en segundo plano
         working-directory: app/ProyectoGestorVentaPH
         env:
+          ASPNETCORE_ENVIRONMENT: Development
           ASPNETCORE_URLS: https://localhost:7250
           ConnectionStrings__DefaultConnection: "Server=127.0.0.1;Port=3306;Database=combos_empresaAvalos;User=root;Password=${{ secrets.DB_PASSWORD }};Connection Timeout=30;"
           EmailSettings__AppPassword: "dummy-no-enviar"
         run: |
-          dotnet dev-certs https
-          nohup dotnet run --no-launch-profile > ../../app.log 2>&1 &
+          dotnet dev-certs https --trust || dotnet dev-certs https
+          dotnet build --configuration Release
+          setsid dotnet run --no-build --configuration Release </dev/null > ../../app.log 2>&1 &
 
       - name: Esperar que la app responda
         run: |
@@ -99,6 +98,8 @@ jobs:
         run: npx playwright install --with-deps
 
       - name: Ejecutar casos de prueba
+        env:
+          APP_URL: https://localhost:7250
         run: npx playwright test --workers=1
 
       - name: Mostrar log de la app si falló

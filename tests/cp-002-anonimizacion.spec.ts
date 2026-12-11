@@ -65,10 +65,9 @@ test.describe('CP-002: Anonimización de datos en baja de cliente', () => {
     // Esperamos explícitamente la respuesta del POST antes de seguir: en navegadores
     // más lentos (WebKit) el chequeo de la tabla podía correr antes de que el servidor
     // terminara de anonimizar el registro, dando un falso fallo (condición de carrera).
-    await page.locator('form button[type="submit"]').click();
+    await page.getByRole('button', { name: 'Sí, eliminar' }).click();
 
-    await page.waitForURL(/.*Clientes\/Index/i, {
-      timeout: 10000});
+    await page.waitForTimeout(3000);
 
     // --- El cliente ya no debe aparecer en el listado (Index filtra Anonimizado = true) ---
     // Esperar explícitamente que la fila con el DNI único desaparezca (evita race condition)

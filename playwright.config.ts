@@ -26,7 +26,7 @@ export default defineConfig({
 
   use: {
     // URL base del sistema
-    baseURL: 'https://localhost:7250',
+    baseURL: process.env.APP_URL || 'https://localhost:7250',
 
     // Ignorar certificado HTTPS local
     ignoreHTTPSErrors: true,

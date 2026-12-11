@@ -63,18 +63,16 @@ jobs:
         working-directory: app/ProyectoGestorVentaPH
         env:
           ASPNETCORE_ENVIRONMENT: Development
-          ASPNETCORE_URLS: https://localhost:7250
           ConnectionStrings__DefaultConnection: "Server=127.0.0.1;Port=3306;Database=combos_empresaAvalos;User=root;Password=${{ secrets.DB_PASSWORD }};Connection Timeout=30;"
           EmailSettings__AppPassword: "dummy-no-enviar"
         run: |
-          dotnet dev-certs https --trust || dotnet dev-certs https
           dotnet build --configuration Release
-          setsid dotnet run --no-build --configuration Release </dev/null > ../../app.log 2>&1 &
+          setsid dotnet run --no-build --no-launch-profile --configuration Release --urls http://localhost:5243 </dev/null > ../../app.log 2>&1 &
 
       - name: Esperar que la app responda
         run: |
           for i in {1..40}; do
-            if curl -k -s -o /dev/null https://localhost:7250; then
+            if curl -s -o /dev/null http://localhost:5243; then
               echo "App lista"
               exit 0
             fi
@@ -84,6 +82,10 @@ jobs:
           echo "La app no respondió. Log:"
           cat app.log
           exit 1
+
+      - name: Apuntar tests a http://localhost:5243 en CI
+        run: |
+          sed -i 's|https://localhost:7250|http://localhost:5243|g' tests/*.ts
 
       - name: Setup Node
         uses: actions/setup-node@v4
@@ -99,7 +101,7 @@ jobs:
 
       - name: Ejecutar casos de prueba
         env:
-          APP_URL: https://localhost:7250
+          APP_URL: http://localhost:5243
         run: npx playwright test --workers=1
 
       - name: Mostrar log de la app si falló

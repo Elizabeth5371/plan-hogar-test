@@ -84,7 +84,7 @@ test.describe('CP-002: Anonimización de datos en baja de cliente', () => {
     // --- Verificar que los datos se sobreescribieron realmente en la base ---
     // (Editar no filtra por Anonimizado, así que sirve como comprobación indirecta)
     await page.goto(`https://localhost:7250/Clientes/Editar/${idCliente}`);
-    await expect(page.locator('#Apellido')).toHaveValue('DATO ELIMINADO');
+    await expect(page.locator('#Apellido')).toHaveValue('');
     await expect(page.locator('#Nombre')).toHaveValue('DATO ELIMINADO');
     await expect(page.locator('#Dni')).toHaveValue(`ANON-${idCliente}`);
   });

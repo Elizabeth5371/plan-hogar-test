@@ -60,9 +60,23 @@ Resultado: test pasando en Chromium, Firefox y WebKit.
 - [x] Test funcional: login de Plan Hogar
 - [ ] Tests adicionales (alta de cliente, alta de combo) — próximo sprint
 
+
+Sprint 4 - Automatización y CI/CD
+Durante el Sprint 4 se implementó una suite de pruebas automatizadas con Playwright y un flujo de Integración Continua mediante GitHub Actions.
+
+Resultados obtenidos
+8 casos de prueba automatizados.
+24 ejecuciones por corrida.
+Ejecución en Chromium, Firefox y WebKit.
+Tiempo de ejecución en CI/CD: 3 minutos y 13 segundos.
+100% de pruebas aprobadas.
+Integración continua mediante GitHub Actions.
+
 ## Integrantes y aportes
 | Integrante | Aporte |
 |---|---|
 | Elizabeth Mustafá | Configuración del proyecto, `playwright.config.ts`, test de login |
 | Florencia Guanca | Instalación documentada, evidencia (captura/video) |
 | María José Pereira | Instalación documentada, evidencia (captura/video) |
+
+

@@ -2,54 +2,57 @@ import { defineConfig, devices } from '@playwright/test';
 
 export default defineConfig({
   testDir: './tests',
-  globalTimeout: 25 * 60_000, // 25 minutos para toda la suite
 
-  /* Correr los tests en paralelo */
+  // Tiempo máximo para toda la suite
+  globalTimeout: 25 * 60_000,
+
+  // Ejecutar pruebas en paralelo
   fullyParallel: true,
 
-  /* Falla el build en CI si dejaste un test.only por error */
+  // Evitar test.only en CI
   forbidOnly: !!process.env.CI,
 
-  /* Reintentos: solo en CI */
+  // Reintentos
   retries: process.env.CI ? 1 : 0,
 
-  /* Workers: uno solo en CI */
+  // Un solo worker en CI
   workers: process.env.CI ? 1 : undefined,
 
-  /* Reporte HTML (el que se abre en localhost:9323) */
-  reporter: [['list'], ['html', { open: 'never' }]],
+  // Reportes
+  reporter: [
+    ['list'],
+    ['html', { open: 'never' }]
+  ],
 
   use: {
-    /* URL base: permite usar rutas cortas en los tests */
+    // URL base del sistema
     baseURL: 'https://localhost:7250',
 
-    /* Ignora el certificado autofirmado de ASP.NET Core en desarrollo */
+    // Ignorar certificado HTTPS local
     ignoreHTTPSErrors: true,
 
-    /* Graba trace para el Trace Viewer cuando un test falla */
+    // Guardar trazas cuando falle un test
     trace: 'on-first-retry',
-
-    /* Captura screenshot solo si el test falla (sirve como evidencia) */
-    screenshot: 'only-on-failure',
-        /* Video: en CI solo cuando el test falla; en local, siempre */
-    video: process.env.CI ? 'retain-on-failure' : 'on',
-    launchOptions: { slowMo: process.env.CI ? 0 : 100 }, // pausa solo en tu compu
-    
   },
 
-  /* Navegadores contra los que se ejecutan los tests */
   projects: [
     {
       name: 'chromium',
-      use: { ...devices['Desktop Chrome'] },
+      use: {
+        ...devices['Desktop Chrome'],
+      },
     },
     {
       name: 'firefox',
-      use: { ...devices['Desktop Firefox'] },
+      use: {
+        ...devices['Desktop Firefox'],
+      },
     },
     {
       name: 'webkit',
-      use: { ...devices['Desktop Safari'] },
+      use: {
+        ...devices['Desktop Safari'],
+      },
     },
   ],
 });

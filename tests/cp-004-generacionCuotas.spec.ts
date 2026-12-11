@@ -52,7 +52,7 @@ test.describe('CP-004: Generación automática de 18 cuotas', () => {
     await expect(page).toHaveURL(/.*Adhesiones\/Crear/i);
 
     // El combo de Cliente muestra solo el Apellido (SelectList "IdCliente","Apellido")
-    await page.locator('#IdCliente').selectOption({ label: apellidoUnico });
+   await page.locator('#IdCliente').selectOption({label: `${apellidoUnico}, ${nombreUnico}`});
     await page.locator('#IdPlan').selectOption({ label: 'Plan 18 cuotas' });
     await page.locator('#IdEstadoAdhesion').selectOption({ label: 'Activa' }); // ⚠️ ajustar si el texto real difiere
     await page.getByRole('button', { name: 'Guardar Adhesión' }).click();

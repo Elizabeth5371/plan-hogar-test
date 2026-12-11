@@ -47,7 +47,7 @@ jobs:
           path: app
 
       - name: Instalar cliente MySQL
-        run: sudo apt-get update && sudo apt-get install -y mysql-client
+        run: sudo apt-get update && sudo apt-get install -y default-mysql-client
 
       - name: Importar dump a MySQL
         run: |

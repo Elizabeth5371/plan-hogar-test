@@ -2,9 +2,17 @@ name: Playwright Tests
 
 on:
   push:
-    branches: [master, main]
+    branches:
+      - master
+      - main
+      - fix-playwright-workflow
+
   pull_request:
-    branches: [master, main]
+    branches:
+      - master
+      - main
+      - fix-playwright-workflow
+
   workflow_dispatch:
 
 jobs:
@@ -17,8 +25,6 @@ jobs:
         image: mysql:8.0
         env:
           MYSQL_ROOT_PASSWORD: ${{ secrets.DB_PASSWORD }}
-
-         
           MYSQL_DATABASE: combos_empresaAvalos
         ports:
           - 3306:3306
@@ -29,6 +35,7 @@ jobs:
           --health-retries=10
 
     steps:
+
       - name: Checkout repo de tests
         uses: actions/checkout@v4
 
@@ -49,6 +56,7 @@ jobs:
       - name: Verificar base de datos
         run: |
           mysql -h 127.0.0.1 -uroot -p"${{ secrets.DB_PASSWORD }}" -e "SELECT table_schema, COUNT(*) AS tablas FROM information_schema.tables WHERE table_schema LIKE 'combos%' GROUP BY table_schema;"
+
       - name: Setup .NET 8
         uses: actions/setup-dotnet@v4
         with:
@@ -73,6 +81,7 @@ jobs:
             fi
             sleep 3
           done
+
           echo "La app no respondió. Log:"
           cat app.log
           exit 1
@@ -89,16 +98,14 @@ jobs:
       - name: Instalar browsers de Playwright
         run: npx playwright install --with-deps
 
-      - name: Correr tests
+      - name: Ejecutar casos de prueba
         run: npx playwright test --workers=1
 
       - name: Mostrar log de la app si falló
         if: failure()
         run: cat app.log
 
-
-
-      - name: Subir reporte
+      - name: Subir reporte Playwright
         if: always()
         uses: actions/upload-artifact@v4
         with:
@@ -108,7 +115,7 @@ jobs:
             test-results/
           retention-days: 14
 
-      - name: Subir log de la app
+      - name: Subir log de la aplicación
         if: always()
         uses: actions/upload-artifact@v4
         with:

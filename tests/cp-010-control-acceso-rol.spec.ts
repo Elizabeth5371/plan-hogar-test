@@ -20,22 +20,25 @@ test.describe('CP-010: Control de acceso por rol', () => {
       name: 'Iniciar Sesión'
     }).click();
 
+    // Auditoría
     await page.goto('https://localhost:7250/Auditoria/Index');
 
     await expect(page).toHaveURL(/Auditoria/i);
 
+    // Adhesiones en Mora
     await page.goto('https://localhost:7250/Adhesiones/EnMora');
 
     await expect(page).toHaveURL(/EnMora/i);
 
-   // ==============================
-   // CERRAR SESIÓN
-   // ==============================
+    // ==============================
+    // CERRAR SESIÓN
+    // ==============================
 
-   await page.goto('https://localhost:7250/Home/Logout');
+    await page.goto('https://localhost:7250/Home/Logout');
 
-  await expect(page.getByRole('button', { name: 'Iniciar Sesión' })).toBeVisible();
-
+    await expect(
+      page.getByRole('button', { name: 'Iniciar Sesión' })
+    ).toBeVisible();
 
     // ==============================
     // VENDEDOR
@@ -61,19 +64,22 @@ test.describe('CP-010: Control de acceso por rol', () => {
       page.getByText('Reportes')
     ).toHaveCount(0);
 
-    // Intentar ingresar manualmente a Auditoría
+    // ==============================
+    // AUDITORÍA RESTRINGIDA
+    // ==============================
+
     await page.goto('https://localhost:7250/Auditoria/Index');
 
-    await expect(
-      page.getByText('Acceso denegado')
-    ).toBeVisible();
+    await expect(page).toHaveURL(/AccesoDenegado/i);
 
-    // Intentar ingresar manualmente a Adhesiones en Mora
+    // ==============================
+    // ADHESIONES EN MORA RESTRINGIDA
+    // ==============================
+
     await page.goto('https://localhost:7250/Adhesiones/EnMora');
 
-    await expect(
-      page.getByText('Acceso denegado')
-    ).toBeVisible();
+    await expect(page).toHaveURL(/AccesoDenegado/i);
+
   });
 
 });

@@ -2,9 +2,15 @@ name: Playwright Tests
 
 on:
   push:
-    branches: [master, main]
+    branches:
+      - master
+      - main
+      - fix-playwright-workflow
   pull_request:
-    branches: [master, main]
+    branches:
+      - master
+      - main
+      - fix-playwright-workflow
   workflow_dispatch:
 
 jobs:
@@ -17,8 +23,6 @@ jobs:
         image: mysql:8.0
         env:
           MYSQL_ROOT_PASSWORD: ${{ secrets.DB_PASSWORD }}
-
-         
           MYSQL_DATABASE: combos_empresaAvalos
         ports:
           - 3306:3306
@@ -40,42 +44,48 @@ jobs:
           path: app
 
       - name: Instalar cliente MySQL
-        run: sudo apt-get update && sudo apt-get install -y mysql-client
+        run: sudo apt-get update && sudo apt-get install -y default-mysql-client
 
       - name: Importar dump a MySQL
         run: |
-          sed 's/combos_empresaavalos/combos_empresaAvalos/Ig' app/Dump20261025.sql | mysql -h 127.0.0.1 -uroot -p"${{ secrets.DB_PASSWORD }}" combos_empresaAvalos
+          sed 's/combos_empresaavalos/combos_empresaAvalos/Ig' app/Dump20261211.sql| mysql -h 127.0.0.1 -uroot -p"${{ secrets.DB_PASSWORD }}" combos_empresaAvalos
 
       - name: Verificar base de datos
         run: |
           mysql -h 127.0.0.1 -uroot -p"${{ secrets.DB_PASSWORD }}" -e "SELECT table_schema, COUNT(*) AS tablas FROM information_schema.tables WHERE table_schema LIKE 'combos%' GROUP BY table_schema;"
+
       - name: Setup .NET 8
         uses: actions/setup-dotnet@v4
         with:
           dotnet-version: '8.0.x'
 
-      - name: Levantar la app en segundo plano
+      - name: Compilar y levantar la app en segundo plano
         working-directory: app/ProyectoGestorVentaPH
         env:
-          ASPNETCORE_URLS: https://localhost:7250
+          ASPNETCORE_ENVIRONMENT: Development
           ConnectionStrings__DefaultConnection: "Server=127.0.0.1;Port=3306;Database=combos_empresaAvalos;User=root;Password=${{ secrets.DB_PASSWORD }};Connection Timeout=30;"
           EmailSettings__AppPassword: "dummy-no-enviar"
         run: |
-          dotnet dev-certs https
-          nohup dotnet run --no-launch-profile > ../../app.log 2>&1 &
+          dotnet build --configuration Release
+          setsid dotnet run --no-build --no-launch-profile --configuration Release --urls http://localhost:5243 </dev/null > ../../app.log 2>&1 &
 
       - name: Esperar que la app responda
         run: |
           for i in {1..40}; do
-            if curl -k -s -o /dev/null https://localhost:7250; then
+            if curl -s -o /dev/null http://localhost:5243; then
               echo "App lista"
               exit 0
             fi
             sleep 3
           done
+
           echo "La app no respondió. Log:"
           cat app.log
           exit 1
+
+      - name: Apuntar tests a http://localhost:5243 en CI
+        run: |
+          sed -i 's|https://localhost:7250|http://localhost:5243|g' tests/*.ts
 
       - name: Setup Node
         uses: actions/setup-node@v4
@@ -89,16 +99,16 @@ jobs:
       - name: Instalar browsers de Playwright
         run: npx playwright install --with-deps
 
-      - name: Correr tests
+      - name: Ejecutar casos de prueba
+        env:
+          APP_URL: http://localhost:5243
         run: npx playwright test --workers=1
 
       - name: Mostrar log de la app si falló
         if: failure()
         run: cat app.log
 
-
-
-      - name: Subir reporte
+      - name: Subir reporte Playwright
         if: always()
         uses: actions/upload-artifact@v4
         with:
@@ -108,7 +118,7 @@ jobs:
             test-results/
           retention-days: 14
 
-      - name: Subir log de la app
+      - name: Subir log de la aplicación
         if: always()
         uses: actions/upload-artifact@v4
         with:

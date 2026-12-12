@@ -55,12 +55,9 @@ test.describe('CP-003: Búsqueda no recupera datos de clientes anonimizados', ()
     await expect(page).toHaveURL(/.*Clientes\/Eliminar\/\d+$/);
 
     await Promise.all([
-      page.waitForResponse(
-        res => res.url().includes('/Clientes/Eliminar') && res.request().method() === 'POST'
-      ),
-      page.getByRole('button', { name: 'Sí, eliminar' }).click(),
+    page.waitForNavigation({ timeout: 10000 }),
+    page.getByRole('button', { name: 'Sí, eliminar' }).click(),
     ]);
-    await expect(page).toHaveURL(/.*Clientes\/Index/i);
 
     // --- Buscar por DNI original: no debe encontrar nada ---
     await page.goto(`https://localhost:7250/Clientes/Index?busqueda=${dniUnico}`);

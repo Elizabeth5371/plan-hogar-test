@@ -55,7 +55,7 @@ test.describe('CP-005: Registro de pago y recibo autonumerado', () => {
     // --- Crear una adhesión para tener cuotas generadas ---
     await page.goto('https://localhost:7250/Circulos/Detalles/1');
     await page.getByRole('link', { name: 'Nueva Adhesión' }).click();
-    await page.locator('#IdCliente').selectOption({ label: apellidoUnico });
+   await page.locator('#IdCliente').selectOption({label: `${apellidoUnico}, ${nombreUnico}`});
     await page.locator('#IdPlan').selectOption({ label: 'Plan 18 cuotas' });
     await page.locator('#IdEstadoAdhesion').selectOption({ label: 'Activa' }); // ⚠️ ajustar si difiere
     await page.getByRole('button', { name: 'Guardar Adhesión' }).click();
